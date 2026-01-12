@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Çeviri</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      font-family: 'Segoe UI', Ubuntu, sans-serif; 
+      background: transparent; 
+      overflow: hidden;
+    }
+    
+    .popup {
+      background: #1e1e2e;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+      border: 1px solid #3d3d5c;
+      animation: fadeIn 0.12s ease-out;
+      color: #e0e0e0;
+      display: inline-block;
+      min-width: 320px;
+      max-width: 480px;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #3d3d5c;
+      margin-bottom: 10px;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .word-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+    }
+    
+    .phonetic {
+      color: #888;
+      font-size: 12px;
+    }
+    
+    .header-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .audio-btn {
+      color: #4ecdc4;
+    }
+    .audio-btn:hover { background: rgba(78, 205, 196, 0.2); }
+    
+    .pin-btn {
+      color: #888;
+    }
+    .pin-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .pin-btn.pinned { 
+      color: #ffe66d; 
+      background: rgba(255, 230, 109, 0.2);
+      transform: rotate(45deg);
+    }
+    
+    .minimize-btn {
+      color: #888;
+    }
+    .minimize-btn:hover { background: rgba(78, 205, 196, 0.2); color: #4ecdc4; }
+    
+    .close-btn {
+      color: #666;
+      font-size: 16px;
+    }
+    .close-btn:hover { background: #ff4444; color: #fff; }
+    
+    .translation-box {
+      background: linear-gradient(135deg, #2d5a27 0%, #1e3d1a 100%);
+      border: 1px solid #3d7a35;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    
+    .translation-text {
+      color: #7fff7f;
+      font-size: 16px;
+      font-weight: 500;
+      word-wrap: break-word;
+    }
+    
+    .lang-badge {
+      display: inline-block;
+      background: #3d7a35;
+      color: #a8ffa8;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      margin-bottom: 5px;
+    }
+    
+    /* Kelime türleri */
+    .meanings { margin-top: 8px; }
+    
+    .meaning-group {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 6px;
+      border-left: 3px solid #666;
+    }
+    
+    .meaning-group.noun { border-left-color: #4ecdc4; }
+    .meaning-group.verb { border-left-color: #ff6b6b; }
+    .meaning-group.adjective { border-left-color: #ffe66d; }
+    .meaning-group.adverb { border-left-color: #a855f7; }
+    .meaning-group.pronoun { border-left-color: #f472b6; }
+    .meaning-group.preposition { border-left-color: #fb923c; }
+    .meaning-group.conjunction { border-left-color: #38bdf8; }
+    .meaning-group.interjection { border-left-color: #22d3d3; }
+    
+    .part-of-speech {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+    
+    .noun .part-of-speech { background: #4ecdc4; color: #1a1a2e; }
+    .verb .part-of-speech { background: #ff6b6b; color: #1a1a2e; }
+    .adjective .part-of-speech { background: #ffe66d; color: #1a1a2e; }
+    .adverb .part-of-speech { background: #a855f7; color: #fff; }
+    .pronoun .part-of-speech { background: #f472b6; color: #1a1a2e; }
+    .preposition .part-of-speech { background: #fb923c; color: #1a1a2e; }
+    .conjunction .part-of-speech { background: #38bdf8; color: #1a1a2e; }
+    .interjection .part-of-speech { background: #22d3d3; color: #1a1a2e; }
+    
+    .definitions { margin-top: 5px; }
+    
+    .definition-item {
+      font-size: 12px;
+      color: #ccc;
+      margin-bottom: 6px;
+      padding-left: 12px;
+      position: relative;
+      line-height: 1.4;
+    }
+    
+    .definition-num {
+      position: absolute;
+      left: 0;
+      color: #4ecdc4;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    
+    .example {
+      font-size: 11px;
+      color: #888;
+      font-style: italic;
+      margin-top: 4px;
+      padding-left: 10px;
+      border-left: 2px solid #444;
+    }
+    
+    .example .highlight {
+      color: #4ecdc4;
+      font-weight: 500;
+    }
+    
+    /* Eş/Zıt anlamlılar */
+    .word-relations {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #3d3d5c;
+    }
+    
+    .relation-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+      align-items: center;
+    }
+    
+    .relation-label {
+      font-size: 10px;
+      color: #666;
+      min-width: 60px;
+    }
+    
+    .synonym-tag {
+      display: inline-block;
+      background: rgba(78, 205, 196, 0.2);
+      color: #4ecdc4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+    
+    .antonym-tag {
+      display: inline-block;
+      background: rgba(255, 107, 107, 0.2);
+      color: #ff6b6b;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+    
+    /* Origin */
+    .origin {
+      margin-top: 8px;
+      padding: 8px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 6px;
+      font-size: 11px;
+      color: #888;
+    }
+    
+    .origin-label {
+      color: #4ecdc4;
+      font-weight: bold;
+      margin-right: 5px;
+    }
+    
+    /* Alternatif Çeviriler */
+    .alternatives {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(255, 107, 107, 0.05);
+      border: 1px solid rgba(255, 107, 107, 0.2);
+      border-radius: 8px;
+    }
+    
+    .alternatives-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ff6b6b;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .alt-group {
+      margin-bottom: 6px;
+    }
+    
+    .alt-pos {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    
+    .alt-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    
+    .alt-word {
+      display: inline-block;
+      background: rgba(255, 230, 109, 0.15);
+      color: #ffe66d;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .alt-word:hover {
+      background: rgba(255, 230, 109, 0.3);
+      transform: scale(1.05);
+    }
+    
+    .alt-word.high-freq {
+      background: rgba(78, 205, 196, 0.2);
+      color: #4ecdc4;
+    }
+    
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+    }
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #3d3d5c;
+      border-top-color: #4ecdc4;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #3d3d5c;
+    }
+    
+    .copy-btn {
+      padding: 5px 12px;
+      background: #3d3d5c;
+      border: none;
+      border-radius: 4px;
+      color: #ccc;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #4ecdc4; color: #1a1a2e; }
+    .copy-btn.copied { background: #7fff7f; color: #1a1a2e; }
+    
+    /* Minimize modu */
+    .popup.minimized .meanings,
+    .popup.minimized .alternatives,
+    .popup.minimized .origin,
+    .popup.minimized .phonetic,
+    .popup.minimized .audio-btn {
+      display: none !important;
+    }
+    
+    .popup.minimized .translation-box {
+      margin-bottom: 0;
+    }
+    
+    /* Hover efektleri */
+    .meaning-group {
+      transition: all 0.2s;
+    }
+    .meaning-group:hover {
+      background: rgba(255,255,255,0.05);
+      transform: translateX(2px);
+    }
+    
+    .copy-btn, .header-btn {
+      transition: all 0.2s;
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3d3d5c; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4ecdc4; }
+    
+    .content { 
+      max-height: none; 
+      overflow-y: visible; 
+    }
+    
+    .error { color: #ff6b6b; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="popup" id="popup">
+    <div class="header">
+      <div class="header-left">
+        <span class="word-title" id="wordTitle">-</span>
+        <span class="phonetic" id="phonetic"></span>
+        <button class="header-btn audio-btn" id="audioBtn" style="display: none;" title="Telaffuz dinle">🔊</button>
+      </div>
+      <div class="header-right">
+        <button class="header-btn pin-btn" id="pinBtn" title="Sabitle/Serbest bırak">📌</button>
+        <button class="header-btn minimize-btn" id="minimizeBtn" title="Küçült/Genişlet">▼</button>
+        <button class="header-btn close-btn" id="closeBtn" title="Kapat (ESC)">✕</button>
+      </div>
+    </div>
+    
+    <div class="content" id="content">
+      <div class="loading" id="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+        <div style="margin-top: 8px;">Çevriliyor...</div>
+      </div>
+      
+      <div id="result" style="display: none;">
+        <div class="translation-box">
+          <div class="lang-badge" id="langBadge">EN → TR</div>
+          <div class="translation-text" id="translationText"></div>
+        </div>
+        
+        <div class="meanings" id="meanings"></div>
+        
+        <div class="alternatives" id="alternatives" style="display: none;">
+          <div class="alternatives-title">📝 Diğer Anlamları</div>
+          <div id="altContent"></div>
+        </div>
+        
+        <div class="origin" id="origin" style="display: none;">
+          <span class="origin-label">📜 Köken:</span>
+          <span id="originText"></span>
+        </div>
+      </div>
+      
+      <div class="error" id="error" style="display: none;"></div>
+    </div>
+    
+    <div class="footer">
+      <div style="font-size: 10px; color: #555;">pop-lingo</div>
+      <button class="copy-btn" id="copyBtn">📋 Kopyala</button>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer, clipboard } = require('electron');
+    
+    const elements = {
+      popup: document.getElementById('popup'),
+      wordTitle: document.getElementById('wordTitle'),
+      phonetic: document.getElementById('phonetic'),
+      audioBtn: document.getElementById('audioBtn'),
+      pinBtn: document.getElementById('pinBtn'),
+      minimizeBtn: document.getElementById('minimizeBtn'),
+      closeBtn: document.getElementById('closeBtn'),
+      loading: document.getElementById('loading'),
+      result: document.getElementById('result'),
+      langBadge: document.getElementById('langBadge'),
+      translationText: document.getElementById('translationText'),
+      meanings: document.getElementById('meanings'),
+      alternatives: document.getElementById('alternatives'),
+      altContent: document.getElementById('altContent'),
+      origin: document.getElementById('origin'),
+      originText: document.getElementById('originText'),
+      copyBtn: document.getElementById('copyBtn'),
+      error: document.getElementById('error'),
+      content: document.getElementById('content')
+    };
+    
+    let currentTranslation = '';
+    let currentAudio = null;
+    let isPinned = false;
+    let isMinimized = false;
+    
+    // Popup boyutunu ayarla
+    function resizePopup() {
+      setTimeout(() => {
+        const popup = elements.popup;
+        const width = Math.min(Math.max(popup.offsetWidth + 20, 350), 500);
+        const height = Math.min(Math.max(popup.offsetHeight + 20, 150), 600);
+        ipcRenderer.send('resize-popup', { width, height });
+      }, 50);
+    }
+    
+    // Loading göster
+    ipcRenderer.on('show-loading', (e, text) => {
+      elements.wordTitle.textContent = text.length > 30 ? text.substring(0, 30) + '...' : text;
+      elements.phonetic.textContent = '';
+      elements.audioBtn.style.display = 'none';
+      elements.loading.style.display = 'block';
+      elements.result.style.display = 'none';
+      elements.error.style.display = 'none';
+      elements.origin.style.display = 'none';
+      resizePopup();
+    });
+    
+    // Çeviri göster
+    ipcRenderer.on('show-translation', (e, data) => {
+      elements.loading.style.display = 'none';
+      
+      if (data.error) {
+        elements.error.textContent = '❌ ' + data.error;
+        elements.error.style.display = 'block';
+        elements.result.style.display = 'none';
+        resizePopup();
+        return;
+      }
+      
+      elements.result.style.display = 'block';
+      elements.error.style.display = 'none';
+      
+      // Başlık
+      elements.wordTitle.textContent = data.original.length > 30 ? 
+        data.original.substring(0, 30) + '...' : data.original;
+      
+      // Fonetik
+      if (data.dictionary?.phonetic) {
+        elements.phonetic.textContent = data.dictionary.phonetic;
+      } else {
+        elements.phonetic.textContent = '';
+      }
+      
+      // Ses
+      if (data.dictionary?.audio) {
+        currentAudio = data.dictionary.audio;
+        elements.audioBtn.style.display = 'inline-block';
+      } else {
+        elements.audioBtn.style.display = 'none';
+        currentAudio = null;
+      }
+      
+      // Dil badge
+      elements.langBadge.textContent = `${data.from.toUpperCase()} → ${data.to.toUpperCase()}`;
+      
+      // Çeviri
+      elements.translationText.textContent = data.translated;
+      currentTranslation = data.translated;
+      
+      // Sözlük bilgileri
+      if (data.dictionary && data.dictionary.meanings && data.dictionary.meanings.length > 0) {
+        renderMeanings(data.dictionary.meanings, data.original);
+      } else {
+        elements.meanings.innerHTML = '';
+      }
+      
+      // Alternatif çeviriler
+      if (data.alternatives && data.alternatives.length > 0) {
+        renderAlternatives(data.alternatives);
+        elements.alternatives.style.display = 'block';
+      } else {
+        elements.alternatives.style.display = 'none';
+      }
+      
+      // Köken bilgisi
+      if (data.dictionary?.origin) {
+        elements.originText.textContent = data.dictionary.origin;
+        elements.origin.style.display = 'block';
+      } else {
+        elements.origin.style.display = 'none';
+      }
+      
+      resizePopup();
+    });
+    
+    function renderMeanings(meanings, originalWord) {
+      let html = '';
+      
+      meanings.forEach(m => {
+        const posClass = m.partOfSpeech.toLowerCase().replace(/\s+/g, '');
+        html += `<div class="meaning-group ${posClass}">`;
+        html += `<span class="part-of-speech">${translatePOS(m.partOfSpeech)}</span>`;
+        html += '<div class="definitions">';
+        
+        m.definitions.forEach((d, idx) => {
+          html += `<div class="definition-item">`;
+          html += `<span class="definition-num">${idx + 1}.</span>`;
+          html += d.definition;
+          html += `</div>`;
+          
+          if (d.example) {
+            // Kelimeyi vurgula
+            const highlighted = d.example.replace(
+              new RegExp(`(${escapeRegex(originalWord)})`, 'gi'),
+              '<span class="highlight">$1</span>'
+            );
+            html += `<div class="example">"${highlighted}"</div>`;
+          }
+          
+          // Tanım bazlı eş/zıt anlamlılar
+          if ((d.synonyms && d.synonyms.length > 0) || (d.antonyms && d.antonyms.length > 0)) {
+            html += '<div class="word-relations">';
+            if (d.synonyms && d.synonyms.length > 0) {
+              html += '<div class="relation-row"><span class="relation-label">Eş anlamlı:</span>';
+              d.synonyms.forEach(syn => {
+                html += `<span class="synonym-tag">${syn}</span>`;
+              });
+              html += '</div>';
+            }
+            if (d.antonyms && d.antonyms.length > 0) {
+              html += '<div class="relation-row"><span class="relation-label">Zıt anlamlı:</span>';
+              d.antonyms.forEach(ant => {
+                html += `<span class="antonym-tag">${ant}</span>`;
+              });
+              html += '</div>';
+            }
+            html += '</div>';
+          }
+        });
+        
+        html += '</div>';
+        
+        // Kelime türü bazlı eş/zıt anlamlılar
+        if ((m.synonyms && m.synonyms.length > 0) || (m.antonyms && m.antonyms.length > 0)) {
+          html += '<div class="word-relations">';
+          if (m.synonyms && m.synonyms.length > 0) {
+            html += '<div class="relation-row"><span class="relation-label">Eş anlamlı:</span>';
+            m.synonyms.forEach(syn => {
+              html += `<span class="synonym-tag">${syn}</span>`;
+            });
+            html += '</div>';
+          }
+          if (m.antonyms && m.antonyms.length > 0) {
+            html += '<div class="relation-row"><span class="relation-label">Zıt anlamlı:</span>';
+            m.antonyms.forEach(ant => {
+              html += `<span class="antonym-tag">${ant}</span>`;
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+        
+        html += '</div>';
+      });
+      
+      elements.meanings.innerHTML = html;
+    }
+    
+    function escapeRegex(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    
+    function translatePOS(pos) {
+      const map = {
+        'noun': 'İSİM',
+        'verb': 'FİİL',
+        'adjective': 'SIFAT',
+        'adverb': 'ZARF',
+        'pronoun': 'ZAMİR',
+        'preposition': 'EDAT',
+        'conjunction': 'BAĞLAÇ',
+        'interjection': 'ÜNLEM',
+        'exclamation': 'ÜNLEM',
+        'determiner': 'BELİRTEÇ',
+        'article': 'TANIMLAYICI',
+        'numeral': 'SAYI',
+        'isim': 'İSİM',
+        'fiil': 'FİİL',
+        'sıfat': 'SIFAT',
+        'zarf': 'ZARF'
+      };
+      return map[pos.toLowerCase()] || pos.toUpperCase();
+    }
+    
+    // Alternatif çevirileri render et
+    function renderAlternatives(alternatives) {
+      // Kelime türüne göre grupla
+      const grouped = {};
+      alternatives.forEach(alt => {
+        const pos = alt.pos || 'diğer';
+        if (!grouped[pos]) grouped[pos] = [];
+        grouped[pos].push(alt);
+      });
+      
+      let html = '';
+      Object.keys(grouped).forEach(pos => {
+        html += `<div class="alt-group">`;
+        html += `<div class="alt-pos">${translatePOS(pos)}</div>`;
+        html += `<div class="alt-words">`;
+        grouped[pos].forEach(alt => {
+          const freqClass = alt.frequency > 0.3 ? 'high-freq' : '';
+          html += `<span class="alt-word ${freqClass}" title="Tıkla kopyala">${alt.word}</span>`;
+        });
+        html += `</div></div>`;
+      });
+      
+      elements.altContent.innerHTML = html;
+      
+      // Alternatif kelimelere tıklama
+      elements.altContent.querySelectorAll('.alt-word').forEach(el => {
+        el.addEventListener('click', () => {
+          clipboard.writeText(el.textContent);
+          el.style.background = 'rgba(127, 255, 127, 0.3)';
+          el.style.color = '#7fff7f';
+          setTimeout(() => {
+            el.style.background = '';
+            el.style.color = '';
+          }, 500);
+        });
+      });
+    }
+    
+    // Ses çal
+    elements.audioBtn.addEventListener('click', () => {
+      if (currentAudio) {
+        const audio = new Audio(currentAudio);
+        audio.play().catch(() => {});
+      }
+    });
+    
+    // Pin toggle
+    elements.pinBtn.addEventListener('click', () => {
+      isPinned = !isPinned;
+      elements.pinBtn.classList.toggle('pinned', isPinned);
+      elements.pinBtn.title = isPinned ? 'Sabitlendi - Otomatik kapanmaz' : 'Sabitle';
+      ipcRenderer.send('toggle-pin', isPinned);
+    });
+    
+    // Minimize toggle
+    elements.minimizeBtn.addEventListener('click', () => {
+      isMinimized = !isMinimized;
+      elements.popup.classList.toggle('minimized', isMinimized);
+      elements.minimizeBtn.textContent = isMinimized ? '▲' : '▼';
+      elements.minimizeBtn.title = isMinimized ? 'Genişlet' : 'Küçült';
+      resizePopup();
+    });
+    
+    // Kapat
+    elements.closeBtn.addEventListener('click', () => {
+      isPinned = false;
+      isMinimized = false;
+      elements.pinBtn.classList.remove('pinned');
+      elements.popup.classList.remove('minimized');
+      ipcRenderer.send('hide-popup');
+    });
+    
+    // Kopyala
+    elements.copyBtn.addEventListener('click', () => {
+      if (currentTranslation) {
+        clipboard.writeText(currentTranslation);
+        elements.copyBtn.textContent = '✓ Kopyalandı';
+        elements.copyBtn.classList.add('copied');
+        setTimeout(() => {
+          elements.copyBtn.textContent = '📋 Kopyala';
+          elements.copyBtn.classList.remove('copied');
+        }, 1500);
+      }
+    });
+    
+    // ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        isPinned = false;
+        isMinimized = false;
+        elements.pinBtn.classList.remove('pinned');
+        elements.popup.classList.remove('minimized');
+        ipcRenderer.send('hide-popup');
+      }
+    });
+  </script>
+</body>
+</html>

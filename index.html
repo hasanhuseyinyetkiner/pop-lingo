@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Translatorr - Ayarlar</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Ubuntu, sans-serif;
+      background: #1e1e2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 420px; margin: 0 auto; }
+    
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 24px; color: #4ecdc4; }
+    .header p { color: #888; font-size: 13px; }
+    
+    .info-box {
+      background: linear-gradient(135deg, #2d5a27 0%, #1e3d1a 100%);
+      border: 1px solid #3d7a35;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .info-box .badge {
+      display: inline-block;
+      background: #4ecdc4;
+      color: #1e1e2e;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .info-box p { color: #a8ffa8; font-size: 12px; margin-top: 8px; }
+    
+    .card {
+      background: #252536;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 1px solid #3d3d5c;
+    }
+    .card h3 { color: #4ecdc4; margin-bottom: 12px; font-size: 14px; }
+    
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; color: #aaa; font-size: 12px; margin-bottom: 5px; }
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #3d3d5c;
+      border-radius: 6px;
+      background: #1e1e2e;
+      color: #fff;
+      font-size: 13px;
+    }
+    .form-group select option { background: #1e1e2e; }
+    
+    .lang-row { display: flex; gap: 10px; align-items: center; }
+    .lang-row .form-group { flex: 1; margin-bottom: 0; }
+    .lang-arrow { color: #4ecdc4; font-size: 20px; margin-top: 20px; }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .checkbox-group input { width: 18px; height: 18px; }
+    .checkbox-group label { margin-bottom: 0; }
+    
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-primary { background: #4ecdc4; color: #1e1e2e; }
+    .btn-primary:hover { background: #3dbdb5; }
+    
+    .status {
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 10px;
+      display: none;
+      font-size: 13px;
+    }
+    .status.success { display: block; background: #2d5a27; color: #7fff7f; }
+    
+    .test-area textarea {
+      width: 100%;
+      height: 60px;
+      padding: 10px;
+      border: 1px solid #3d3d5c;
+      border-radius: 6px;
+      background: #1e1e2e;
+      color: #fff;
+      resize: none;
+      margin-bottom: 8px;
+    }
+    .test-result {
+      background: #1e1e2e;
+      border: 1px solid #3d3d5c;
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 40px;
+      display: none;
+    }
+    .test-result.show { display: block; }
+    
+    .footer { text-align: center; margin-top: 15px; color: #555; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🌐 pop-lingo</h1>
+      <p>TransHover Tarzı Anında Çeviri</p>
+    </div>
+
+    <div class="info-box">
+      <div class="badge" id="modeDisplay">🖱️ HOVER MODU AKTİF</div>
+      <p>Metin seçtiğinizde otomatik çeviri + sözlük popup'ı açılır</p>
+    </div>
+
+    <div class="card">
+      <h3>🌍 Dil Ayarları</h3>
+      <div class="lang-row">
+        <div class="form-group">
+          <label>Kaynak Dil</label>
+          <select id="sourceLang">
+            <option value="en">🇬🇧 İngilizce</option>
+            <option value="de">🇩🇪 Almanca</option>
+            <option value="fr">🇫🇷 Fransızca</option>
+            <option value="es">🇪🇸 İspanyolca</option>
+            <option value="auto">🔄 Otomatik</option>
+          </select>
+        </div>
+        <span class="lang-arrow">→</span>
+        <div class="form-group">
+          <label>Hedef Dil</label>
+          <select id="targetLang">
+            <option value="tr">🇹🇷 Türkçe</option>
+            <option value="en">🇬🇧 İngilizce</option>
+            <option value="de">🇩🇪 Almanca</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚙️ Ayarlar</h3>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="hoverMode" checked>
+        <label for="hoverMode">🖱️ Hover Modu (Seçince otomatik çevir)</label>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="autoHide">
+        <label for="autoHide">⏱️ Otomatik Kapanma (Varsayılan: YOK, Pin ile kontrol)</label>
+      </div>
+      <div class="form-group">
+        <label>Kısayol Tuşu</label>
+        <select id="shortcut">
+          <option value="Alt+T">Alt + T</option>
+          <option value="Alt+Q">Alt + Q</option>
+          <option value="Ctrl+Shift+T">Ctrl + Shift + T</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Hover Gecikmesi (ms)</label>
+        <input type="number" id="hoverDelay" value="1" min="1" max="500" step="1">
+      </div>
+      <div class="form-group" id="autoHideDelayGroup" style="opacity: 0.5;">
+        <label>Popup Kapanma Süresi (ms) - Sadece otomatik kapanma açıksa</label>
+        <input type="number" id="autoHideDelay" value="8000" min="3000" max="30000" step="1000" disabled>
+      </div>
+      <button class="btn btn-primary" id="saveBtn">💾 Kaydet</button>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="card test-area">
+      <h3>🧪 Test</h3>
+      <textarea id="testText" placeholder="throw, book, hello..."></textarea>
+      <button class="btn btn-primary" id="testBtn">Çevir</button>
+      <div class="test-result" id="testResult"></div>
+    </div>
+
+    <div class="footer">pop-lingo v2.0 - Ücretsiz Sözlük + Çeviri</div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    
+    const els = {
+      sourceLang: document.getElementById('sourceLang'),
+      targetLang: document.getElementById('targetLang'),
+      shortcut: document.getElementById('shortcut'),
+      hoverMode: document.getElementById('hoverMode'),
+      autoHide: document.getElementById('autoHide'),
+      hoverDelay: document.getElementById('hoverDelay'),
+      autoHideDelay: document.getElementById('autoHideDelay'),
+      autoHideDelayGroup: document.getElementById('autoHideDelayGroup'),
+      saveBtn: document.getElementById('saveBtn'),
+      status: document.getElementById('status'),
+      modeDisplay: document.getElementById('modeDisplay'),
+      testText: document.getElementById('testText'),
+      testBtn: document.getElementById('testBtn'),
+      testResult: document.getElementById('testResult')
+    };
+
+    async function loadSettings() {
+      const s = await ipcRenderer.invoke('get-settings');
+      els.sourceLang.value = s.sourceLang;
+      els.targetLang.value = s.targetLang;
+      els.shortcut.value = s.shortcut;
+      els.hoverMode.checked = s.hoverMode;
+      els.autoHide.checked = s.autoHide;
+      els.hoverDelay.value = s.hoverDelay;
+      els.autoHideDelay.value = s.autoHideDelay;
+      updateModeDisplay();
+      updateAutoHideUI();
+    }
+
+    function updateModeDisplay() {
+      els.modeDisplay.textContent = els.hoverMode.checked ? '🖱️ HOVER MODU AKTİF' : '⌨️ KISAYOL MODU';
+      els.modeDisplay.style.background = els.hoverMode.checked ? '#4ecdc4' : '#ff6b6b';
+    }
+    
+    function updateAutoHideUI() {
+      const enabled = els.autoHide.checked;
+      els.autoHideDelay.disabled = !enabled;
+      els.autoHideDelayGroup.style.opacity = enabled ? '1' : '0.5';
+    }
+
+    els.hoverMode.addEventListener('change', updateModeDisplay);
+    els.autoHide.addEventListener('change', updateAutoHideUI);
+
+    els.saveBtn.addEventListener('click', async () => {
+      await ipcRenderer.invoke('save-settings', {
+        sourceLang: els.sourceLang.value,
+        targetLang: els.targetLang.value,
+        shortcut: els.shortcut.value,
+        hoverMode: els.hoverMode.checked,
+        autoHide: els.autoHide.checked,
+        hoverDelay: parseInt(els.hoverDelay.value),
+        autoHideDelay: parseInt(els.autoHideDelay.value)
+      });
+      els.status.textContent = '✓ Kaydedildi!';
+      els.status.className = 'status success';
+      setTimeout(() => els.status.className = 'status', 2000);
+    });
+
+    els.testBtn.addEventListener('click', async () => {
+      const text = els.testText.value.trim();
+      if (!text) return;
+      els.testBtn.disabled = true;
+      els.testBtn.textContent = '...';
+      
+      const r = await ipcRenderer.invoke('translate', text);
+      
+      if (r.error) {
+        els.testResult.innerHTML = `<span style="color:#ff6b6b">❌ ${r.error}</span>`;
+      } else {
+        let html = `<div style="color:#7fff7f;font-size:15px">${r.translated}</div>`;
+        if (r.dictionary) {
+          r.dictionary.meanings.forEach(m => {
+            html += `<div style="margin-top:8px;font-size:11px;color:#888"><b style="color:#4ecdc4">${m.partOfSpeech}</b>: `;
+            html += m.definitions.map(d => d.definition).join('; ');
+            html += '</div>';
+          });
+        }
+        els.testResult.innerHTML = html;
+      }
+      els.testResult.classList.add('show');
+      els.testBtn.disabled = false;
+      els.testBtn.textContent = 'Çevir';
+    });
+
+    loadSettings();
+  </script>
+</body>
+</html>

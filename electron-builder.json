@@ -1,0 +1,13 @@
+{
+  "name": "pop-lingo",
+  "productName": "pop-lingo",
+  "version": "1.0.0",
+  "description": "A lightweight, system-wide hover translation and dictionary tool for Linux",
+  "main": "main.js",
+  "author": "Hasan Yetkiner",
+  "linux": {
+    "target": ["AppImage", "deb"],
+    "category": "Utility",
+    "icon": "assets/icon.png"
+  }
+}
